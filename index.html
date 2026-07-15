@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="title">AI 绘图提示词生成器</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmY3ZWI2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjN2FmY2ZmIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9InVybCgjZykiLz48cGF0aCBkPSJNMzIgMTRsNCAxNCAxNCA0LTE0IDQtNCAxNC00LTE0LTE0LTQgMTQtNHoiIGZpbGw9IiNmZmYiLz48L3N2Zz4=">
+<style>
+  :root{--bg:#0f0f17;--card:#1a1a26;--acc:#ff7eb6;--acc2:#7afcff;--txt:#e8e8f0;--mut:#8a8aa0;--line:#2a2a3a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+       background:radial-gradient(1200px 600px at 70% -10%,#241433,transparent),var(--bg);color:var(--txt)}
+  .wrap{max-width:920px;margin:0 auto;padding:24px 16px 70px}
+  .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  h1{font-size:22px;margin:0;background:linear-gradient(90deg,var(--acc),var(--acc2));
+     -webkit-background-clip:text;background-clip:text;color:transparent}
+  .langBtn{font-size:13px;font-weight:700;color:var(--txt);background:var(--card);border:1px solid var(--line);
+           padding:6px 14px;border-radius:999px;cursor:pointer}
+  .langBtn:hover{border-color:var(--acc)}
+  .sub{color:var(--mut);font-size:12px;margin:6px 0 14px}
+  .sec-t{font-size:12px;color:var(--mut);margin:16px 0 7px;letter-spacing:.5px}
+  .row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+  .row button{font-size:13px;color:var(--txt);background:var(--card);border:1px solid var(--line);
+             padding:7px 12px;border-radius:9px;cursor:pointer}
+  .row button.on{border-color:var(--acc);color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+  .row button.rand{border-style:dashed;color:var(--mut)}
+  .row select,.row input{background:#0d0d15;color:var(--txt);border:1px solid var(--line);border-radius:7px;font-size:12px;padding:6px 8px}
+  .row label{font-size:12px;color:var(--mut)}
+  .lora{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);
+        border-radius:10px;padding:10px 12px;margin-top:14px}
+  .lora label{font-size:12px;color:var(--mut)}
+  .lora input{background:#0d0d15;color:var(--txt);border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:13px}
+  .lora input.name{flex:1;min-width:150px}.lora input.w{width:60px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chips label{font-size:12px;color:var(--mut);background:var(--card);border:1px solid var(--line);
+               padding:5px 10px;border-radius:999px;cursor:pointer;user-select:none}
+  .chips input{display:none}
+  .chips label:has(input:checked){border-color:var(--acc2);color:var(--acc2)}
+  .btns{display:flex;gap:10px;margin-top:16px}
+  button.gen{flex:1;padding:14px;font-size:16px;font-weight:700;color:#0f0f17;cursor:pointer;
+       border:0;border-radius:12px;background:linear-gradient(90deg,var(--acc),var(--acc2));box-shadow:0 6px 24px rgba(255,126,182,.25)}
+  button.gen:active{transform:translateY(1px)}
+  button.gen2{padding:14px 16px;font-size:14px;font-weight:700;color:var(--txt);cursor:pointer;
+       border:1px solid var(--line);border-radius:12px;background:var(--card)}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:14px}
+  .box h3{margin:0 0 8px;font-size:13px;color:var(--mut);font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .box .copy{font-size:12px;color:var(--acc);cursor:pointer;border:1px solid var(--line);padding:3px 9px;border-radius:7px;background:transparent;white-space:nowrap}
+  .box .count{font-size:12px;color:var(--mut)}
+  textarea{width:100%;min-height:84px;resize:vertical;background:#0d0d15;color:var(--txt);border:1px solid var(--line);
+           border-radius:8px;padding:10px;font-size:13px;line-height:1.6;font-family:"Cascadia Code",Consolas,monospace}
+  .neg textarea{color:#ffb3c8}
+  .blist{max-height:320px;overflow:auto}
+  .blist .item{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px}
+  .blist .idx{color:var(--acc2);min-width:26px;flex-shrink:0;padding-top:2px}
+  .blist code{flex:1;color:var(--txt);word-break:break-all;line-height:1.5;font-family:"Cascadia Code",Consolas,monospace}
+  .blist .icopy{flex-shrink:0;font-size:11px;color:var(--acc);cursor:pointer;border:1px solid var(--line);background:transparent;border-radius:6px;padding:2px 7px}
+  .tip{color:var(--mut);font-size:12px;margin-top:16px;line-height:1.7}
+  footer{color:var(--mut);font-size:11px;text-align:center;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1 data-i18n="title">AI 绘图提示词生成器</h1>
+    <button id="langBtn" class="langBtn">EN</button>
+  </div>
+  <div class="sub" data-i18n="sub">风格 × 题材 × 平台 三维适配 · 18 种风格 · 批量生成导出 · 单文件纯前端</div>
+
+  <div class="sec-t" data-i18n="secStyle">① 风格（18 种，决定词库与画风）</div>
+  <div class="row" id="styleRow"></div>
+
+  <div class="sec-t" data-i18n="secTopic">② 题材（决定画什么）</div>
+  <div class="row" id="topicRow"></div>
+
+  <div class="sec-t" data-i18n="secPlat">③ 平台 / 输出格式</div>
+  <div class="row" id="platRow">
+    <button data-p="sd" class="on">ComfyUI / SD</button>
+    <button data-p="mj">Midjourney</button>
+    <button data-p="gen">Generic / Leonardo</button>
+    <label data-i18n="ratio">比例 <select id="arSel"><option>1:1</option><option selected>3:4</option><option>16:9</option><option>9:16</option></select></label>
+  </div>
+
+  <div class="lora">
+    <label data-i18n="secLora">模型 / LoRA（仅 SD·通用生效）</label>
+    <input class="name" id="loraName" placeholder="例 lalakaka_wai_r16">
+    <label data-i18n="loraW">权重</label><input class="w" id="loraW" value="0.2">
+  </div>
+
+  <div class="sec-t" data-i18n="secChips">④ 微调参与生成的词库</div>
+  <div class="chips" id="chips"></div>
+
+  <div class="btns">
+    <button class="gen" id="gen" data-i18n="btnSingle">🎲 单条生成</button>
+    <button class="gen2" id="randAll" data-i18n="btnRand">🎲 随机组合</button>
+  </div>
+
+  <div class="box">
+    <h3><span data-i18n="posTitle">正面提示词</span> <span class="copy" data-t="pos" data-i18n="copy">复制</span></h3>
+    <textarea id="pos"></textarea>
+  </div>
+  <div class="box neg">
+    <h3><span data-i18n="negTitle">负面提示词（可改）</span> <span class="copy" data-t="neg" data-i18n="copy">复制</span></h3>
+    <textarea id="neg"></textarea>
+  </div>
+
+  <div class="sec-t" data-i18n="secBatch">⑤ 批量生成（一次出多条，可复制全部 / 导出 .txt）</div>
+  <div class="row" style="margin-bottom:10px">
+    <label data-i18n="batchN">条数</label>
+    <input id="batchN" type="number" min="1" max="50" value="5">
+    <button id="batchBtn" data-i18n="btnBatch">⚡ 生成 N 条</button>
+    <button id="copyAll" data-i18n="btnCopyAll">复制全部</button>
+    <button id="exportTxt" data-i18n="btnExport">导出 .txt</button>
+  </div>
+  <div class="box">
+    <h3><span data-i18n="batchResult">批量结果</span> <span id="batchCount" class="count">—</span></h3>
+    <div class="blist" id="batchList"><div style="color:var(--mut);font-size:12px" data-i18n="batchHint">点「生成 N 条」后这里出现结果</div></div>
+  </div>
+
+  <div class="tip"><span data-i18n="tip"></span></div>
+  <footer data-i18n="footer">made by you · D:\project\anime-prompt-gen</footer>
+</div>
+
+<script>
+const I18N = {
+  zh:{
+    title:'AI 绘图提示词生成器', sub:'风格 × 题材 × 平台 三维适配 · 18 种风格 · 批量生成导出 · 单文件纯前端',
+    secStyle:'① 风格（18 种，决定词库与画风）', secTopic:'② 题材（决定画什么）', secPlat:'③ 平台 / 输出格式',
+    ratio:'比例', secLora:'模型 / LoRA（仅 SD·通用生效）', loraW:'权重', secChips:'④ 微调参与生成的词库',
+    btnSingle:'🎲 单条生成', btnRand:'🎲 随机组合', posTitle:'正面提示词', negTitle:'负面提示词（可改）',
+    secBatch:'⑤ 批量生成（一次出多条，可复制全部 / 导出 .txt）', batchN:'条数', btnBatch:'⚡ 生成 N 条',
+    btnCopyAll:'复制全部', btnExport:'导出 .txt', batchResult:'批量结果', batchHint:'点「生成 N 条」后这里出现结果',
+    tip:'用法：选 风格 + 题材 + 平台 → 单条生成看一条；要批量就设条数点「生成 N 条」，结果可复制全部或导出 prompts.txt 喂给生图脚本。「随机组合」一键随机风格+题材，适合找灵感。词库都在 <script> 的 CATS / STYLES / TOPICS 里，随便改。',
+    footer:'made by you · D:\\project\\anime-prompt-gen',
+    randStyle:'🎲 随机风格', randTopic:'🎲 随机题材',
+    platSD:'ComfyUI / SD（逗号标签）', platMJ:'Midjourney（自然语言）', platGen:'通用 / Leonardo',
+    copy:'复制', copied:'已复制✓', lang:'EN', langTitle:'切换到 English'
+  },
+  en:{
+    title:'AI Image Prompt Generator', sub:'Style × Subject × Platform · 18 styles · batch export · single-file frontend',
+    secStyle:'① Style (18 styles, sets vocabulary & look)', secTopic:'② Subject (what to draw)', secPlat:'③ Platform / output format',
+    ratio:'Ratio', secLora:'Model / LoRA (SD & Generic only)', loraW:'Weight', secChips:'④ Toggle which tag groups to include',
+    btnSingle:'🎲 Generate one', btnRand:'🎲 Random mix', posTitle:'Positive prompt', negTitle:'Negative prompt (editable)',
+    secBatch:'⑤ Batch (generate many, copy all / export .txt)', batchN:'Count', btnBatch:'⚡ Generate N',
+    btnCopyAll:'Copy all', btnExport:'Export .txt', batchResult:'Batch results', batchHint:'Hit Generate N to see results here',
+    tip:'How: pick Style + Subject + Platform → Generate one. For batches set Count and hit Generate N; copy all or export prompts.txt to feed your generation script. Random mix randomizes style+subject for inspiration. Tag pools live in CATS / STYLES / TOPICS in <script> — edit freely.',
+    footer:'made by you · D:\\project\\anime-prompt-gen',
+    randStyle:'🎲 Random style', randTopic:'🎲 Random subject',
+    platSD:'ComfyUI / SD (tags)', platMJ:'Midjourney (natural lang)', platGen:'Generic / Leonardo',
+    copy:'Copy', copied:'Copied✓', lang:'中', langTitle:'切换到中文'
+  }
+};
+
+const CATS = {
+  subject:{label:{zh:'人物主体',en:'Subject'},items:{zh:["少女","男性","老人","武士","骑士","巫女","女仆","商人","宇航员","歌手","舞者","女王","少年","职业女性","渔夫"],en:["girl","boy","man","woman","old man","old woman","samurai","knight","shrine maiden","maid","merchant","astronaut","singer","dancer","queen","teenage boy","career woman","fisherman"]}},
+  pet:{label:{zh:'宠物主体',en:'Pet'},items:{zh:["猫","狗","狐狸","龙","小鸟","兔子","柴犬","猫咪"],en:["cat","dog","fox","dragon","bird","rabbit","shiba","kitten"]}},
+  product:{label:{zh:'产品主体',en:'Product'},items:{zh:["腕表","香水瓶","运动鞋","耳机","咖啡杯","手机","书籍","首饰","包包","键盘"],en:["wristwatch","perfume bottle","sneakers","headphones","coffee cup","smartphone","book","jewelry","bag","keyboard"]}},
+  food:{label:{zh:'美食主体',en:'Food'},items:{zh:["拉面","蛋糕","寿司","咖啡","水果盘","牛排","甜甜圈","冰淇淋"],en:["ramen","cake","sushi","coffee","fruit platter","steak","donut","ice cream"]}},
+  logo:{label:{zh:'Logo主体',en:'Logo'},items:{zh:["字母标志","几何图形","动物图标","徽章","文字标"],en:["letter logo","geometric mark","animal icon","badge","wordmark"]}},
+  hair:{label:{zh:'发色发型',en:'Hair'},items:{zh:["金发","黑发","银发","粉发","蓝发","紫发","短发","长发","双马尾","卷发","飘逸长发"],en:["blonde hair","black hair","silver hair","pink hair","blue hair","purple hair","short hair","long hair","twin tails","curly hair","flowing long hair"]}},
+  eyes:{label:{zh:'瞳色',en:'Eyes'},items:{zh:["蓝眼","红眼","紫眼","金眼","异色瞳","碧绿眼","琥珀眼"],en:["blue eyes","red eyes","purple eyes","gold eyes","heterochromia","green eyes","amber eyes"]}},
+  outfit:{label:{zh:'服装',en:'Outfit'},items:{zh:["和服","女仆装","水手服","军装","礼服","浴衣","哥特裙","运动服","旗袍","骑士铠甲","休闲卫衣","燕尾服","机甲","泳装","汉服"],en:["kimono","maid outfit","sailor uniform","military uniform","dress","yukata","gothic dress","sportswear","cheongsam","knight armor","casual hoodie","tuxedo","mecha suit","swimwear","hanfu"]}},
+  pose:{label:{zh:'姿势',en:'Pose'},items:{zh:["站立","坐姿","跪姿","奔跑","回头","侧身","托腮","比心","抱膝","倚墙","跳跃","跳舞","持剑","射击姿势","回眸"],en:["standing","sitting","kneeling","running","looking back","side view","cheek rest","peace sign","hugging knees","leaning on wall","jumping","dancing","sword pose","shooting pose","glance back"]}},
+  expression:{label:{zh:'表情',en:'Expression'},items:{zh:["微笑","大笑","害羞","傲娇","冷漠","媚笑","惊讶","闭眼","眨眼","自信"],en:["smile","laughing","shy","tsundere","cold","seductive smile","surprised","eyes closed","wink","confident"]}},
+  action:{label:{zh:'动作',en:'Action'},items:{zh:["挥剑","射击","施法","阅读","弹琴","烹饪","骑马","飞翔","战斗","唱歌"],en:["swinging sword","shooting","casting spell","reading","playing piano","cooking","riding horse","flying","fighting","singing"]}},
+  scene:{label:{zh:'场景',en:'Scene'},items:{zh:["樱花树下","都市夜景","海边","教室","神社","星空","雨中","花田","废墟","咖啡厅","森林","赛博城市","图书馆","天台","温泉","雪山","沙漠","古堡","车站","宇宙","老街","桥上","草原","雷暴","霓虹街道"],en:["under cherry blossoms","city night","seaside","classroom","shrine","starry sky","in rain","flower field","ruins","cafe","forest","cyberpunk city","library","rooftop","hot spring","snowy mountain","desert","castle","train station","space","old street","bridge","grassland","thunderstorm","neon street"]}},
+  lighting:{label:{zh:'光照',en:'Lighting'},items:{zh:["柔光","逆光","侧光","霓虹光","月光","阳光","戏剧光","体积光","烛光","荧光","边缘光"],en:["soft light","backlight","side light","neon light","moonlight","sunlight","dramatic light","volumetric light","candlelight","fluorescent","rim light"]}},
+  tw:{label:{zh:'时间天气',en:'Time / Weather'},items:{zh:["黄昏","黎明","正午","深夜","雪天","雨天","雾天","极光","晚霞"],en:["dusk","dawn","noon","late night","snow","rain","fog","aurora","sunset"]}},
+  comp:{label:{zh:'构图',en:'Composition'},items:{zh:["全身","半身","特写","广角","对称构图","三分法","俯拍","仰拍","景深","动态构图"],en:["full body","upper body","close-up","wide angle","symmetric","rule of thirds","top view","low angle","depth of field","dynamic composition"]}},
+  angle:{label:{zh:'视角',en:'Angle'},items:{zh:["正面","侧面","背面","低角度","高角度","过肩"],en:["front view","side view","back view","low angle","high angle","over shoulder"]}},
+  mood:{label:{zh:'氛围',en:'Mood'},items:{zh:["梦幻","复古","赛博朋克","蒸汽波","和风","末日","童话","电影感","油画感","胶片"],en:["dreamy","retro","cyberpunk","vaporwave","japanese style","apocalyptic","fairy tale","cinematic","oil painting feel","film"]}}
+};
+const CAMERA=["85mm lens","50mm lens","35mm lens","f/1.8","shallow depth of field","soft bokeh","studio lighting","ring light"];
+const QUALITY=["masterpiece","best quality","highly detailed","8k","ultra-detailed","sharp focus","intricate details","official art","absurdres"];
+const NEG_ANIME="lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, normal quality, jpeg artifacts, signature, watermark, username, blurry, mutated, deformed, extra arms, extra legs, bad proportions";
+const NEG_PHOTO="painting, drawing, illustration, anime, cartoon, 3d render, lowres, blurry, overexposed, underexposed, noisy, bad focus, watermark, text, jpeg artifacts";
+const NEG_3D="low quality, low poly, messy geometry, bad topology, blurry, noisy render, watermark, text, artifacts";
+const NEG_ART="photo, 3d render, lowres, blurry, messy, watermark, text, bad composition";
+const NEG_PIXEL="smooth gradients, anti-aliasing, blurry, high resolution, 3d, photo, watermark, text";
+const NEG_CINE="painting, illustration, anime, 3d, blurry, lowres, washed out, watermark, text";
+
+const STYLES = {
+  anime:{name:{zh:'动漫',en:'Anime'},base:"",styleWords:["anime style","illustration","vibrant colors","clean lineart"],neg:NEG_ANIME},
+  photo:{name:{zh:'写实照片',en:'Photo'},base:"photography, photorealistic, real photo",styleWords:["DSLR","natural lighting","film grain","sharp focus","high resolution photo","detailed skin"],camera:true,neg:NEG_PHOTO},
+  render3d:{name:{zh:'3D渲染',en:'3D Render'},base:"3d render, octane render",styleWords:["unreal engine 5","blender","subsurface scattering","PBR materials","ray tracing","volumetric lighting"],neg:NEG_3D},
+  oil:{name:{zh:'油画',en:'Oil Painting'},base:"oil painting, classical art",styleWords:["brushstrokes","canvas texture","chiaroscuro","impasto","museum quality"],neg:NEG_ART},
+  pixel:{name:{zh:'像素艺术',en:'Pixel Art'},base:"pixel art, 16-bit",styleWords:["limited color palette","dithering","retro game sprite","pixelated"],neg:NEG_PIXEL},
+  cinematic:{name:{zh:'电影感',en:'Cinematic'},base:"cinematic film still",styleWords:["anamorphic lens","35mm film","color graded","shallow depth of field","teal and orange","dramatic lighting"],neg:NEG_CINE},
+  water:{name:{zh:'水彩',en:'Watercolor'},base:"watercolor painting",styleWords:["wet on wet","paper texture","soft washes","ink wash","loose brushwork"],neg:NEG_ART},
+  ghibli:{name:{zh:'吉卜力',en:'Ghibli'},base:"studio ghibli style, hand-drawn animation",styleWords:["soft pastel","lush nature","whimsical","painterly","warm nostalgia"],neg:NEG_ART},
+  ink:{name:{zh:'水墨',en:'Ink Wash'},base:"ink wash painting, sumi-e",styleWords:["black ink","negative space","brush strokes","minimalist","rice paper"],neg:NEG_ART},
+  ukiyo:{name:{zh:'浮世绘',en:'Ukiyo-e'},base:"ukiyo-e woodblock print",styleWords:["flat color","bold outline","japanese traditional","edo tokyo"],neg:NEG_ART},
+  lowpoly:{name:{zh:'低多边形',en:'Low Poly'},base:"low poly, flat shading",styleWords:["geometric","faceted","minimalist 3d","low polygon count"],neg:NEG_3D},
+  clay:{name:{zh:'黏土',en:'Claymation'},base:"claymation, clay render",styleWords:["matte","handmade","stop motion","soft sculpture"],neg:NEG_ART},
+  comic:{name:{zh:'美漫',en:'Comic'},base:"american comic book style",styleWords:["bold outlines","halftone","dynamic","inked","cel shaded"],neg:NEG_ART},
+  sketch:{name:{zh:'线稿素描',en:'Sketch'},base:"pencil sketch, lineart",styleWords:["cross-hatching","rough lines","monochrome","sketchbook"],neg:NEG_ART},
+  flat:{name:{zh:'极简扁平',en:'Flat Design'},base:"flat design, minimalist",styleWords:["vector","solid color","clean","geometric","no gradient"],neg:NEG_ART},
+  gothic:{name:{zh:'暗黑哥特',en:'Dark Gothic'},base:"dark gothic art",styleWords:["gloomy","ornate","candlelit","macabre","moody atmosphere"],neg:NEG_ART},
+  vapor:{name:{zh:'蒸汽波',en:'Vaporwave'},base:"vaporwave aesthetic",styleWords:["neon pink","cyan gradient","retro 80s","glitch","grid"],neg:NEG_ART},
+  guofeng:{name:{zh:'国风',en:'Guofeng'},base:"chinese traditional painting, guofeng",styleWords:["elegant","ink and color","classical chinese","ornate pattern"],neg:NEG_ART}
+};
+
+const TOPICS = {
+  '人物':{name:{zh:'人物',en:'Character'},cats:["subject","hair","eyes","outfit","pose","expression","lighting","comp","mood"],base:"portrait"},
+  '风景':{name:{zh:'风景',en:'Landscape'},cats:["scene","lighting","tw","comp","mood"],base:"scenery, landscape"},
+  '产品':{name:{zh:'产品',en:'Product'},cats:["product","scene","lighting","comp"],base:"product shot"},
+  '美食':{name:{zh:'美食',en:'Food'},cats:["food","scene","lighting","comp"],base:"food photography"},
+  '宠物':{name:{zh:'宠物',en:'Pet'},cats:["pet","scene","pose","lighting"],base:"cute animal"},
+  '海报':{name:{zh:'海报',en:'Poster'},cats:["subject","scene","comp","angle","mood"],base:"poster, dramatic"},
+  '动作':{name:{zh:'动作',en:'Action'},cats:["subject","outfit","action","pose","scene","lighting"],base:"dynamic action"},
+  'Logo':{name:{zh:'Logo',en:'Logo'},cats:["logo","mood"],base:"logo design, vector"}
+};
+
+const ORDER=["subject","pet","product","food","logo","hair","eyes","outfit","pose","expression","action","scene","lighting","tw","comp","angle","mood"];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+let curLang="zh", curStyle="anime", curTopic="人物", curPlat="sd";
+
+const $=s=>document.querySelector(s);
+const styleRow=$('#styleRow'), topicRow=$('#topicRow'), chips=$('#chips');
+
+function renderStyles(){
+  styleRow.innerHTML='';
+  Object.keys(STYLES).forEach(k=>{const b=document.createElement('button');b.textContent=STYLES[k].name[curLang];b.dataset.s=k;if(k===curStyle)b.classList.add('on');b.onclick=()=>setStyle(k);styleRow.appendChild(b);});
+  const rb=document.createElement('button');rb.className='rand';rb.textContent=I18N[curLang].randStyle;rb.onclick=()=>setStyle(rnd(Object.keys(STYLES)));styleRow.appendChild(rb);
+}
+function renderTopics(){
+  topicRow.innerHTML='';
+  Object.keys(TOPICS).forEach(k=>{const b=document.createElement('button');b.textContent=TOPICS[k].name[curLang];b.dataset.t=k;if(k===curTopic)b.classList.add('on');b.onclick=()=>setTopic(k);topicRow.appendChild(b);});
+  const rb=document.createElement('button');rb.className='rand';rb.textContent=I18N[curLang].randTopic;rb.onclick=()=>setTopic(rnd(Object.keys(TOPICS)));topicRow.appendChild(rb);
+}
+function renderChips(){chips.innerHTML='';TOPICS[curTopic].cats.forEach(k=>{const l=document.createElement('label');l.innerHTML=`<input type="checkbox" data-k="${k}" checked><span>${CATS[k].label[curLang]}</span>`;chips.appendChild(l);});}
+function renderPlat(){document.querySelectorAll('#platRow button[data-p]').forEach(b=>{b.textContent=I18N[curLang]['plat'+b.dataset.p.toUpperCase()];});}
+
+function applyLang(){
+  document.documentElement.lang = curLang==='zh'?'zh-CN':'en';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(I18N[curLang][k]!==undefined)el.textContent=I18N[curLang][k];});
+  $('#langBtn').textContent=I18N[curLang].lang; $('#langBtn').title=I18N[curLang].langTitle;
+  renderStyles(); renderTopics(); renderChips(); renderPlat(); gen();
+}
+
+function setStyle(k){curStyle=k;renderStyles();gen();}
+function setTopic(k){curTopic=k;renderTopics();renderChips();gen();}
+$('#platRow').querySelectorAll('button[data-p]').forEach(b=>b.onclick=()=>{curPlat=b.dataset.p;$('#platRow').querySelectorAll('button[data-p]').forEach(x=>x.classList.toggle('on',x===b));gen();});
+
+function generateOne(){
+  const st=STYLES[curStyle], tp=TOPICS[curTopic];
+  const on={}; chips.querySelectorAll('input').forEach(i=>on[i.dataset.k]=i.checked);
+  const parts=[];
+  if(tp.base) parts.push(tp.base);
+  if(st.base) parts.push(st.base);
+  const ln=$('#loraName').value.trim(), lw=$('#loraW').value.trim()||"1.0";
+  if(curPlat!=='mj'&&ln) parts.push(`<${ln}:${lw}>`);
+  ORDER.forEach(k=>{ if(tp.cats.includes(k)&&on[k]) parts.push(rnd(CATS[k].items[curLang])); });
+  const sw=shuffle([...st.styleWords]); const nsw=2+Math.floor(Math.random()*2);
+  for(let i=0;i<nsw&&i<sw.length;i++) parts.push(sw[i]);
+  if(st.camera) parts.push(rnd(CAMERA));
+  if(curPlat!=='mj'){ const q=shuffle([...QUALITY]); const n=3+Math.floor(Math.random()*3); for(let i=0;i<n&&i<q.length;i++) parts.push(q[i]); }
+  else parts.push('highly detailed');
+  let pos, neg=st.neg;
+  if(curPlat==='mj'){ pos="A "+parts.join(', ')+" --ar "+$('#arSel').value; neg="--no "+neg; }
+  else pos=parts.join(', ');
+  return {pos,neg};
+}
+function gen(){const r=generateOne();$('#pos').value=r.pos;$('#neg').value=r.neg;}
+
+let batchData=[], batchNeg=[];
+const batchList=$('#batchList');
+function esc(s){return s.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));}
+$('#batchBtn').onclick=()=>{
+  const n=Math.max(1,Math.min(50,parseInt($('#batchN').value)||5));
+  batchData=[]; batchNeg=[];
+  for(let i=0;i<n;i++){const r=generateOne();batchData.push(r.pos);batchNeg.push(r.neg);}
+  batchList.innerHTML=batchData.map((l,i)=>`<div class="item"><span class="idx">#${i+1}</span><code>${esc(l)}</code><button class="icopy" data-i="${i}">${I18N[curLang].copy}</button></div>`).join('');
+  $('#batchCount').textContent=n+' '+(curLang==='zh'?'条':'');
+};
+batchList.onclick=e=>{ if(e.target.classList.contains('icopy')){const i=+e.target.dataset.i;navigator.clipboard.writeText(batchData[i]).then(()=>{const o=e.target.textContent;e.target.textContent=I18N[curLang].copied;setTimeout(()=>e.target.textContent=o,1000);});}};
+$('#copyAll').onclick=()=>{if(!batchData.length)return;navigator.clipboard.writeText(batchData.join('\n\n')).then(()=>{const b=$('#copyAll');const o=b.textContent;b.textContent=I18N[curLang].copied;setTimeout(()=>b.textContent=o,1200);});};
+$('#exportTxt').onclick=()=>{if(!batchData.length)return;const txt=batchData.map((l,i)=>`#${i+1}\n${l}\nNegative: ${batchNeg[i]||''}`).join('\n\n');const blob=new Blob([txt],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='prompts.txt';a.click();};
+
+$('#gen').addEventListener('click',gen);
+$('#randAll').onclick=()=>{setStyle(rnd(Object.keys(STYLES)));setTopic(rnd(Object.keys(TOPICS)));gen();};
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{
+  const t=b.dataset.t==='pos'?'pos':'neg';
+  navigator.clipboard.writeText($('#'+t).value).then(()=>{const o=b.textContent;b.textContent=I18N[curLang].copied;setTimeout(()=>b.textContent=o,1200);});
+}));
+$('#langBtn').onclick=()=>{curLang=curLang==='zh'?'en':'zh';applyLang();};
+
+applyLang();
+</script>
+</body>
+</html>
